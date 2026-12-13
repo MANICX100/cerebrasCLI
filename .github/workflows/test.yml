@@ -1,0 +1,24 @@
+name: Test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - run: go vet ./...
+      - run: go test -v -bench=. -benchmem -benchtime=100x -count=3 ./...
+      - run: go build -trimpath -buildvcs=false -o agent.exe .
+        env:
+          CGO_ENABLED: '0'
+      - run: ./agent.exe --version

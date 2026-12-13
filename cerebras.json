@@ -1,0 +1,13 @@
+{
+    "version": "0.1.0",
+    "description": "Native CLI coding agent for Cerebras Inference",
+    "homepage": "https://github.com/MANICX100/cerebrasCLI",
+    "license": "Unknown",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/MANICX100/cerebrasCLI/releases/download/v0.1.0/cerebras-windows-amd64.exe#/cerebras.exe",
+            "hash": "6c4022a71ec7dd1b1aeb32a20b0bf3ba5bd2bec744e526a819d7c94a1a945e26"
+        }
+    },
+    "bin": "cerebras.exe"
+}
