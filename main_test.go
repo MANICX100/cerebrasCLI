@@ -139,13 +139,26 @@ func TestResources(t *testing.T) {
 	for i := 0; i < 5; i++ {
 		cycle()
 	}
-	before, g := resources(t), runtime.NumGoroutine()
-	for i := 0; i < 30; i++ {
-		cycle()
+	// Windows runtime workers acquire thread handles, events and timers.
+	// Require two full batches with no growth after the pool settles.
+	previous, g := resources(t), runtime.NumGoroutine()
+	stable := 0
+	for batch := 1; batch <= 8; batch++ {
+		for i := 0; i < 30; i++ {
+			cycle()
+		}
+		current, h := resources(t), runtime.NumGoroutine()
+		threads, _ := runtime.ThreadCreateProfile(nil)
+		t.Logf("%d commands: descriptors/handles %d -> %d, goroutines %d -> %d, threads %d", batch*60, previous, current, g, h, threads)
+		if current <= previous && h <= g {
+			stable++
+			if stable == 2 {
+				return
+			}
+		} else {
+			stable = 0
+		}
+		previous = current
 	}
-	after, h := resources(t), runtime.NumGoroutine()
-	t.Logf("descriptors/handles %d -> %d, goroutines %d -> %d", before, after, g, h)
-	if after > before+2 || h > g+2 {
-		t.Error("resource growth")
-	}
+	t.Error("resource counts did not stabilize")
 }
