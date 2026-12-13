@@ -10,14 +10,15 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
           go-version: stable
       - run: go vet ./...
-      - run: go test -v -bench=. -benchmem -benchtime=100x -count=3 ./...
+      - run: go test -v -bench=BenchmarkTask -benchmem -benchtime=100x -count=3 ./...
+        shell: bash
       - run: go build -trimpath -buildvcs=false -o agent.exe .
         env:
           CGO_ENABLED: '0'
